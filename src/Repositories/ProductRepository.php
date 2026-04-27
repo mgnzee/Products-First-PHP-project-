@@ -31,11 +31,19 @@ class ProductRepository
         return $this->findById($id);
     }
 
-    public function findAll() : array
+    public function findAll(int $page, int $size) : array
     {
-        $stmt = $this->db->query("SELECT * FROM products");
+        $query = "SELECT * FROM products LIMIT :limit OFFSET :offset";
+        $stmt = $this->db->prepare($query);
+
+        $stmt->execute([
+            'limit' => $size,
+            'offset' => $page * $size
+        ]);
+
         $data = $stmt->fetchAll();
 
+        $result = [];
         $products = [];
         foreach($data as $item){
             $products[] = new Product(
@@ -45,7 +53,19 @@ class ProductRepository
                 $item['created_at']
             );
         }
-        return $products;
+
+        $query = "SELECT COUNT(*) as count FROM products";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([]);
+
+        
+        $countArray = $stmt->fetch();
+        $count =  (int) (ceil($countArray['count'] / $size));
+
+        $result['products'] = $products;
+        $result['count'] = $count;
+
+        return $result;
     }
 
     public function findById(int $id) : ?Product

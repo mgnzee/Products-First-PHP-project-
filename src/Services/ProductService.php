@@ -25,9 +25,9 @@ class ProductService
         return $saved;
     }
 
-    public function findAll() : array
+    public function findAll(int $page, int $size) : array
     {
-        $products = $this->repository->findAll();
+        $products = $this->repository->findAll($page-1, $size);
         return $products;
     }
 

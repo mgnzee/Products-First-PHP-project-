@@ -32,11 +32,17 @@ class ProductController
     //GET /products
     public function index() : void
     {
-        $products = $this->service->findAll();
-        $res = array_map(fn($p) => $p->toArray(), $products);
+        $page = $_GET['page'] ?? 1;
+        if($page < 0) $page = 1;
+        $size = $_GET['size'] ?? 10;
+        if($size < 0) $size = 10;
+        $result = $this->service->findAll($page, $size);
+        $products = $result['products'];
+        $response['products'] = array_map(fn($p) => $p->toArray(), $products);
+        $response['count'] = $result['count'];
 
         header('Content-Type: application/json');
-        echo json_encode($res);
+        echo json_encode($response);
     }
 
     //GET /products/{id}
