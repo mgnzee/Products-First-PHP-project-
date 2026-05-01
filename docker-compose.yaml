@@ -1,5 +1,7 @@
 services:
   app:
+    environment:
+      - DB_HOST=db
     build: .
     volumes:
       - .:/var/www
